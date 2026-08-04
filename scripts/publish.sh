@@ -6,6 +6,7 @@ deployment_id=${1:-}
 confirmation=${2:-}
 expected_confirmation=publish-io.github.fireharp-java-feed-freshness-canary-0.1.0
 expected_purl=pkg:maven/io.github.fireharp/java-feed-freshness-canary@0.1.0
+expected_pom_purl="${expected_purl}?type=pom"
 max_poll_seconds=${CENTRAL_MAX_POLL_SECONDS:-3600}
 
 if [[ ! $deployment_id =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
@@ -33,11 +34,13 @@ preflight_body="$evidence_dir/status-preflight.json"
 preflight_headers="$evidence_dir/status-preflight.headers"
 curl --fail-with-body --silent --show-error --request POST "$status_url" \
   --output "$preflight_body" --dump-header "$preflight_headers"
-jq -e --arg purl "$expected_purl" \
+jq -e --arg purl "$expected_purl" --arg pom_purl "$expected_pom_purl" \
   '.deploymentState == "VALIDATED" and (.purls | type == "array") and
-   (.purls | length == 1) and .purls[0] == $purl' \
+   (.purls | length >= 1 and length <= 2) and
+   (.purls | index($purl) != null) and
+   (all(.purls[]; . == $purl or . == $pom_purl))' \
   "$preflight_body" >/dev/null || {
-    echo "deployment must be VALIDATED and contain exactly the expected component PURL" >&2
+    echo "deployment must be VALIDATED and contain only the expected component PURLs" >&2
     exit 1
   }
 
