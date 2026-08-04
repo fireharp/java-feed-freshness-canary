@@ -52,6 +52,8 @@ started_epoch=$(date +%s)
 previous_observed_at=
 previous_state=
 previous_http_date=
+previous_http_status=
+previous_http_time=
 while true; do
   observed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
@@ -62,7 +64,8 @@ while true; do
     --output "$body" --dump-header "$headers" \
     --write-out '%{http_code}\t%{time_total}\n' > "$timing"
   state=$(jq -r '.deploymentState // empty' "$body")
-  http_date=$(awk 'BEGIN{IGNORECASE=1} /^date:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit}' "$headers")
+  http_date=$(awk '/^[Dd][Aa][Tt][Ee]:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit}' "$headers")
+  read -r http_status http_time < "$timing"
   [[ -n $state ]] || { echo "Portal status response lacks deploymentState" >&2; exit 1; }
   printf '%s\t%s\n' "$observed_at" "$state"
   if [[ $state == PUBLISHED ]]; then
@@ -93,9 +96,13 @@ while true; do
       --arg purl "$expected_purl" \
       --arg publishedAt "$observed_at" \
       --arg portalHttpDate "$http_date" \
+      --arg portalHttpStatus "$http_status" \
+      --arg portalHttpTimeSeconds "$http_time" \
       --arg previousObservedAt "$previous_observed_at" \
       --arg previousState "$previous_state" \
       --arg previousHttpDate "$previous_http_date" \
+      --arg previousHttpStatus "$previous_http_status" \
+      --arg previousHttpTimeSeconds "$previous_http_time" \
       --arg deploymentId "$deployment_id" \
       --arg repositoryUrl "$repository_url" \
       --arg repositoryPreviousObservedAt "$repository_previous_at" \
@@ -103,7 +110,14 @@ while true; do
       --slurpfile portal "$body" \
       '{status:$status, coordinate:$coordinate, version:$version, purl:$purl,
         publishedAt:$publishedAt, portalHttpDate:$portalHttpDate,
-        previousPoll:{observedAt:$previousObservedAt, state:$previousState, httpDate:$previousHttpDate},
+        portalHttpStatus:($portalHttpStatus|tonumber),
+        portalHttpTimeSeconds:($portalHttpTimeSeconds|tonumber),
+        previousPoll:{observedAt:$previousObservedAt, state:$previousState,
+          httpDate:$previousHttpDate,
+          httpStatus:(if $previousHttpStatus == "" then null else ($previousHttpStatus|tonumber) end),
+          httpTimeSeconds:(if $previousHttpTimeSeconds == "" then null else ($previousHttpTimeSeconds|tonumber) end)},
+        publicationObservationInterval:{after:$previousObservedAt, through:$publishedAt,
+          uncertaintySeconds:(if $previousObservedAt == "" then null else (($publishedAt|fromdateiso8601)-($previousObservedAt|fromdateiso8601)) end)},
         deploymentId:$deploymentId, repositoryUrl:$repositoryUrl,
         repositoryPreviousObservedAt:$repositoryPreviousObservedAt,
         repositoryObservedAt:$repositoryObservedAt, pollIntervalSeconds:5,
@@ -123,5 +137,7 @@ while true; do
   previous_observed_at=$observed_at
   previous_state=$state
   previous_http_date=$http_date
+  previous_http_status=$http_status
+  previous_http_time=$http_time
   sleep 5
 done
