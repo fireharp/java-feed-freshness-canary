@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.fireharp</groupId>
+  <artifactId>java-feed-freshness-canary</artifactId>
+  <version>0.1.0</version>
+  <packaging>pom</packaging>
+
+  <name>Java Feed Freshness Canary</name>
+  <description>A synthetic POM-only release used to measure Maven Central propagation freshness.</description>
+  <url>https://github.com/fireharp/java-feed-freshness-canary</url>
+
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/license/mit</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>fireharp</id>
+      <name>Alex Yanitskiy</name>
+      <email>fireharp@users.noreply.github.com</email>
+      <url>https://github.com/fireharp</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/fireharp/java-feed-freshness-canary.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/fireharp/java-feed-freshness-canary.git</developerConnection>
+    <url>https://github.com/fireharp/java-feed-freshness-canary</url>
+    <tag>v0.1.0</tag>
+  </scm>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-gpg-plugin</artifactId>
+        <version>3.2.8</version>
+        <executions>
+          <execution>
+            <id>sign-artifacts</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>sign</goal>
+            </goals>
+            <configuration>
+              <bestPractices>true</bestPractices>
+              <keyname>${env.GPG_KEYNAME}</keyname>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.sonatype.central</groupId>
+        <artifactId>central-publishing-maven-plugin</artifactId>
+        <version>0.11.0</version>
+        <extensions>true</extensions>
+        <configuration>
+          <publishingServerId>central</publishingServerId>
+          <autoPublish>false</autoPublish>
+          <waitUntil>validated</waitUntil>
+          <waitPollingInterval>5</waitPollingInterval>
+          <deploymentName>java-feed-freshness-canary-0.1.0</deploymentName>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
