@@ -4,8 +4,8 @@ export LC_ALL=C
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 bundle="$root/target/central-publishing/central-bundle.zip"
-coordinate_path=io/github/fireharp/java-feed-freshness-canary/0.1.1
-base=java-feed-freshness-canary-0.1.1.pom
+coordinate_path=io/github/fireharp/java-feed-freshness-canary/0.1.3
+base=java-feed-freshness-canary-0.1.3.pom
 
 if [[ ! -f $bundle ]]; then
   echo "bundle missing: $bundle" >&2

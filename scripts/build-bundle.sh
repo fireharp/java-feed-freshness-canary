@@ -4,8 +4,8 @@ export LC_ALL=C
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 staging="$root/target/central-bundle"
-coordinate_path=io/github/fireharp/java-feed-freshness-canary/0.1.1
-base=java-feed-freshness-canary-0.1.1.pom
+coordinate_path=io/github/fireharp/java-feed-freshness-canary/0.1.3
+base=java-feed-freshness-canary-0.1.3.pom
 destination="$staging/$coordinate_path"
 bundle="$root/target/central-publishing/central-bundle.zip"
 artifact="$root/target/$base"

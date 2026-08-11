@@ -4,8 +4,8 @@ export LC_ALL=C
 
 deployment_id=${1:-}
 confirmation=${2:-}
-expected_confirmation=publish-io.github.fireharp-java-feed-freshness-canary-0.1.1
-expected_purl=pkg:maven/io.github.fireharp/java-feed-freshness-canary@0.1.1
+expected_confirmation=publish-io.github.fireharp-java-feed-freshness-canary-0.1.3
+expected_purl=pkg:maven/io.github.fireharp/java-feed-freshness-canary@0.1.3
 expected_pom_purl="${expected_purl}?type=pom"
 max_poll_seconds=${CENTRAL_MAX_POLL_SECONDS:-3600}
 poll_interval=${CENTRAL_POLL_INTERVAL_SECONDS:-60}
@@ -35,7 +35,7 @@ mkdir -p "$evidence_dir"
 
 status_url="https://central.sonatype.com/api/v1/publisher/status?id=$deployment_id"
 publish_url="https://central.sonatype.com/api/v1/publisher/deployment/$deployment_id"
-repository_url=https://repo.maven.apache.org/maven2/io/github/fireharp/java-feed-freshness-canary/0.1.1/java-feed-freshness-canary-0.1.1.pom
+repository_url=https://repo.maven.apache.org/maven2/io/github/fireharp/java-feed-freshness-canary/0.1.3/java-feed-freshness-canary-0.1.3.pom
 metadata_url=https://repo.maven.apache.org/maven2/io/github/fireharp/java-feed-freshness-canary/maven-metadata.xml
 
 halt_on_429() {
@@ -130,7 +130,7 @@ for (( portal_attempt=1; portal_attempt<=max_poll_attempts; portal_attempt++ ));
     jq -n \
       --arg status "$state" \
       --arg coordinate "io.github.fireharp:java-feed-freshness-canary" \
-      --arg version "0.1.1" \
+      --arg version "0.1.3" \
       --arg purl "$expected_purl" \
       --arg publishedAt "$observed_at" \
       --arg portalHttpDate "$http_date" \

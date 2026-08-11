@@ -7,12 +7,13 @@ search indexes, and mirrors.
 ## Coordinate
 
 ```text
-io.github.fireharp:java-feed-freshness-canary:0.1.1
+io.github.fireharp:java-feed-freshness-canary:0.1.3
 ```
 
 Every released version is permanent. Version `0.1.0` is the development-feed
-baseline, `0.1.1` is the development canary, and `0.1.2` remains reserved for
-the production promotion canary.
+baseline, `0.1.1` is the first development canary, and `0.1.3` is the
+deps.dev-primary qualification canary. Version `0.1.2` remains reserved for the
+production promotion canary.
 
 ## Signing key
 
@@ -31,7 +32,7 @@ make validate
 make bundle
 make upload
 make publish DEPLOYMENT_ID=<validated-deployment-id> \
-  CONFIRM_PUBLISH=publish-io.github.fireharp-java-feed-freshness-canary-0.1.1
+  CONFIRM_PUBLISH=publish-io.github.fireharp-java-feed-freshness-canary-0.1.3
 ```
 
 `make bundle` performs a local-only build and verifies the exact Central ZIP
